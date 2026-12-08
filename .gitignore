@@ -1,0 +1,27 @@
+# Binaries & build artifacts
+/bin/
+/dist/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Local configs & secrets
+config.yaml
+config.local.yaml
+.mcp.yaml
+.sshmcp.yaml
+*.key
+*.pem
+
+# Logs & temp files
+*.log
+/tmp/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

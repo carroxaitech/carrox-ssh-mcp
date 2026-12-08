@@ -17,7 +17,7 @@ import (
 	"github.com/carroxaitech/carrox-ssh-mcp/internal/transport"
 )
 
-const appVersion = "1.0.0"
+const appVersion = "1.0.1"
 
 func main() {
 	// Isolate stdout IMMEDIATELY before any library or startup code can write to it.

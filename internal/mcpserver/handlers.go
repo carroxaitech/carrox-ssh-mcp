@@ -29,7 +29,7 @@ type sshConnectArgs struct {
 	SudoPassword  string `json:"sudo_password,omitempty" jsonschema:"Optional sudo password injected safely via stdin"`
 	ProxyJump     string `json:"proxy_jump,omitempty" jsonschema:"Optional jump host chain (e.g. bastion or user@host:22)"`
 	ProxyURL      string `json:"proxy_url,omitempty" jsonschema:"Optional proxy URL (socks5://127.0.0.1:10808 or http://127.0.0.1:10808)"`
-	HostKeyPolicy string `json:"host_key_policy,omitempty" jsonschema:"Override host key policy: strict, accept-new, off"`
+	HostKeyPolicy string `json:"host_key_policy,omitempty" jsonschema:"Optional override; omit to use server default (accept-new). Only pass strict or off when explicitly required"`
 	OSHint        string `json:"os_hint,omitempty" jsonschema:"Optional remote OS hint: auto, linux, darwin, windows"`
 	ShellHint     string `json:"shell_hint,omitempty" jsonschema:"Optional remote shell hint: auto, sh, bash, powershell, cmd"`
 	Alias         string `json:"alias,omitempty" jsonschema:"Short memorable session alias"`

@@ -118,14 +118,14 @@ func DefaultConfig() *Config {
 	knownHosts := ""
 	sshCfg := ""
 	if home != "" {
-		knownHosts = filepath.Join(home, ".carrox-ssh-mcp", "known_hosts")
+		knownHosts = filepath.Join(home, ".ssh", "known_hosts")
 		sshCfg = filepath.Join(home, ".ssh", "config")
 	}
 
 	return &Config{
 		Server: ServerConfig{
 			Name:    "carrox-ssh-mcp",
-			Version: "1.0.0",
+			Version: "1.0.1",
 		},
 		SSH: SSHConfig{
 			DefaultPort:       22,

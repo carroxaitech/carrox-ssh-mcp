@@ -161,12 +161,12 @@ func (s *Server) registerTools() {
 	// 5. Hosts & Command History
 	sdkmcp.AddTool(s.mcp, &sdkmcp.Tool{
 		Name:        "ssh_list_hosts",
-		Description: "List saved host profiles from config.yaml as well as aliases discovered in ~/.ssh/config.",
+		Description: "List saved host profiles from local config.yaml (with auth type and source: config or legacy ~/.sshmcp) as well as aliases discovered in ~/.ssh/config.",
 	}, s.handleSSHListHosts)
 
 	sdkmcp.AddTool(s.mcp, &sdkmcp.Tool{
 		Name:        "ssh_save_host",
-		Description: "Save or update a named SSH host profile in config.yaml.",
+		Description: "Save or update a named SSH host profile in local config.yaml (machine-local cache only; does not replace project inventory docs). Set overwrite=true when updating an existing profile's password or port.",
 	}, s.handleSSHSaveHost)
 
 	sdkmcp.AddTool(s.mcp, &sdkmcp.Tool{

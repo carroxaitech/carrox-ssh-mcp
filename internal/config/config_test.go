@@ -61,6 +61,13 @@ func TestHostManagerAtomicSaveRemove(t *testing.T) {
 	if !ok || src != "config" || hc.Host != "1.2.3.5" {
 		t.Fatalf("unexpected resolve: %+v %s %v", hc, src, ok)
 	}
+	if hm.ConfigPath() != cfgPath {
+		t.Fatalf("unexpected ConfigPath: %s", hm.ConfigPath())
+	}
+	withSrc := hm.ListWithSource()
+	if entry, ok := withSrc["vps1"]; !ok || entry.Source != "config" || entry.Config.Host != "1.2.3.5" {
+		t.Fatalf("unexpected ListWithSource entry: %+v %v", entry, ok)
+	}
 
 	if err := hm.Remove("vps1"); err != nil {
 		t.Fatalf("Remove failed: %v", err)

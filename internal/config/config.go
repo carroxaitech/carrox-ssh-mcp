@@ -125,7 +125,7 @@ func DefaultConfig() *Config {
 	return &Config{
 		Server: ServerConfig{
 			Name:    "carrox-ssh-mcp",
-			Version: "1.0.1",
+			Version: "1.0.2",
 		},
 		SSH: SSHConfig{
 			DefaultPort:       22,
@@ -306,6 +306,18 @@ func loadLegacySSHMCPHosts() map[string]HostConfig {
 	return doc.Hosts
 }
 
+// HostEntry pairs a HostConfig with its origin ("config" or "legacy_sshmcp").
+type HostEntry struct {
+	Config HostConfig
+	Source string
+}
+
+func (hm *HostManager) ConfigPath() string {
+	hm.mu.RLock()
+	defer hm.mu.RUnlock()
+	return hm.configPath
+}
+
 func (hm *HostManager) List() map[string]HostConfig {
 	hm.mu.RLock()
 	defer hm.mu.RUnlock()
@@ -315,6 +327,19 @@ func (hm *HostManager) List() map[string]HostConfig {
 	}
 	for k, v := range hm.hosts {
 		out[k] = v
+	}
+	return out
+}
+
+func (hm *HostManager) ListWithSource() map[string]HostEntry {
+	hm.mu.RLock()
+	defer hm.mu.RUnlock()
+	out := make(map[string]HostEntry, len(hm.hosts)+len(hm.legacyHosts))
+	for k, v := range hm.legacyHosts {
+		out[k] = HostEntry{Config: v, Source: "legacy_sshmcp"}
+	}
+	for k, v := range hm.hosts {
+		out[k] = HostEntry{Config: v, Source: "config"}
 	}
 	return out
 }

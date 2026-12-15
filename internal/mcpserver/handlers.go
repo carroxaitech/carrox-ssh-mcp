@@ -176,7 +176,7 @@ type sshSaveHostArgs struct {
 	OS             string `json:"os,omitempty" jsonschema:"Optional OS hint: auto, linux, darwin, windows"`
 	Shell          string `json:"shell,omitempty" jsonschema:"Optional shell hint: auto, sh, bash, powershell, cmd"`
 	Description    string `json:"description,omitempty" jsonschema:"Description"`
-	Overwrite      bool   `json:"overwrite,omitempty" jsonschema:"Replace existing host profile if present"`
+	Overwrite      bool   `json:"overwrite,omitempty" jsonschema:"Set true to replace/update an existing host profile (e.g. after password or port change)"`
 }
 
 type sshRemoveHostArgs struct {
@@ -678,7 +678,7 @@ func (s *Server) handleSFTPDelete(ctx context.Context, _ *sdkmcp.CallToolRequest
 }
 
 func (s *Server) handleSSHListHosts(_ context.Context, _ *sdkmcp.CallToolRequest, _ emptyArgs) (*sdkmcp.CallToolResult, any, error) {
-	saved := s.hosts.List()
+	saved := s.hosts.ListWithSource()
 	sshAliases := s.hosts.ListSSHConfigAliases()
 
 	var sb strings.Builder
@@ -689,12 +689,25 @@ func (s *Server) handleSSHListHosts(_ context.Context, _ *sdkmcp.CallToolRequest
 	}
 	sort.Strings(names)
 	for _, name := range names {
-		h := saved[name]
+		entry := saved[name]
+		h := entry.Config
 		port := h.Port
 		if port == 0 {
 			port = 22
 		}
-		fmt.Fprintf(&sb, "- %s: %s@%s:%d", name, h.Username, h.Host, port)
+		auth := "default"
+		if h.Password != "" && h.PrivateKeyPath != "" {
+			auth = "password+private_key"
+		} else if h.Password != "" {
+			auth = "password"
+		} else if h.PrivateKeyPath != "" {
+			auth = "private_key"
+		}
+		source := entry.Source
+		if source == "legacy_sshmcp" {
+			source = "legacy ~/.sshmcp"
+		}
+		fmt.Fprintf(&sb, "- %s: %s@%s:%d [auth=%s, source=%s]", name, h.Username, h.Host, port, auth, source)
 		if h.Description != "" {
 			fmt.Fprintf(&sb, " (%s)", h.Description)
 		}
@@ -726,7 +739,14 @@ func (s *Server) handleSSHSaveHost(_ context.Context, _ *sdkmcp.CallToolRequest,
 	if err := s.hosts.Save(args.Name, hc, args.Overwrite); err != nil {
 		return toolError(ErrInvalidArgs, err, ""), nil, nil
 	}
-	return toolText(fmt.Sprintf("Saved host profile %q (%s@%s:%d).", args.Name, hc.Username, hc.Host, max(hc.Port, 22))), nil, nil
+	cfgPath := s.hosts.ConfigPath()
+	if cfgPath == "" {
+		cfgPath = "in-memory only (no config file)"
+	}
+	return toolText(fmt.Sprintf(
+		"Saved host profile %q (%s@%s:%d).\nLocal config only: %s (machine-local cache; does not replace project inventory docs).",
+		args.Name, hc.Username, hc.Host, max(hc.Port, 22), cfgPath,
+	)), nil, nil
 }
 
 func (s *Server) handleSSHRemoveHost(_ context.Context, _ *sdkmcp.CallToolRequest, args sshRemoveHostArgs) (*sdkmcp.CallToolResult, any, error) {
